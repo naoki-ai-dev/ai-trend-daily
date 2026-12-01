@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI動向 2026-12-02</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-blue">
+  <header class="page">
+    <span class="eyebrow">AI動向</span>
+    <h1>AI動向</h1>
+    <div class="meta">
+      <span>📅 2026-12-02</span>
+      <span>⏱ 約9分で読めます</span>
+      <span>🗂 7トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><h2>概要</h2><ul>
+<li>今回の動向では、AIコーディングツールの再編、クラウド大手とAI企業の提携強化、AI半導体の輸出管理という3つの流れが目立った。</li>
+<li>消費者向けサービスでは、学習データの扱いに関する利用者の選択権と、AI回答の情報源となる報道機関との契約が焦点になっている。</li>
+<li>研究面では、オープンなディープリサーチエージェントの公開や、報酬ハッキングを可視化する手法など、エージェントの性能と安全性の両面で成果が出ている。</li>
+</ul></article>
+<article class="card"><h2>AIコーディングツールの再編：Cursorが「Grok Build」へ</h2><ul>
+<li>AIコードエディタとして広く使われてきた「Cursor」が「Grok Build」にリニューアルされた。SpaceXによるブランド統合の一環と報じられている。</li>
+<li>リニューアルにあたっては「イチから書き直した」とされ、高速化が大きな特徴として打ち出されている。</li>
+<li>Cursorは開発者コミュニティで人気の高い独立系ツールだった。そのため今回の統合は、AIコーディング市場が大手AI陣営の囲い込み競争の段階に入ったことを示している。</li>
+<li>利用者にとっては、名称変更に伴う契約や設定の移行、採用モデルの変化、データの取り扱い方針がどう変わるかが今後の確認ポイントになる。</li>
+<li>企業でCursorを標準ツールとして導入している場合は、ベンダー変更に相当する再評価が必要になる可能性がある。</li>
+</ul></article>
+<article class="card"><h2>クラウドとAIエージェント：AWS re:Inventの発表</h2><ul>
+<li>OpenAIとAWSが、re:Inventの場でパートナーシップの拡大を発表した。</li>
+<li>生成AI分野では、特定のクラウドと特定のモデル提供者が強く結びつく構図が続いてきた。今回の提携拡大は、モデル提供者がマルチクラウド化を進める流れを象徴している。</li>
+<li>企業ユーザーにとっては、既存のAWS環境のままOpenAIのモデルや関連機能を使える選択肢が広がる点が実務上の意味を持つ。</li>
+<li>AWSは同じre:Inventで「Project C2」も発表した。AIエージェントが仕様とコードからLeanコードを生成し、数学的に厳密な論理検証によってデバッグを行うという。</li>
+<li>AIが生成するコードの量が増えるなか、テストだけでは捉えきれない誤りを形式検証で補う発想は、AI生成コードの信頼性を高める有力な方向性といえる。</li>
+<li>定理証明系のLeanをエージェントの検証基盤として使うアプローチが、大手クラウドの製品レベルに乗ってきた点は注目に値する。</li>
+</ul></article>
+<article class="card"><h2>AI半導体と輸出管理：NVIDIAのGPU所在地確認</h2><ul>
+<li>NVIDIAが、米国外のAIクラウド事業者に対し、GPUの所在地を確認するツールの導入を義務化すると報じられた。</li>
+<li>背景には、先端GPUが輸出規制の対象国へ迂回して流れることへの懸念がある。ハードウェア提供者が流通後の所在まで管理する方向に踏み込んだ形だ。</li>
+<li>日本を含む米国外のGPUクラウド事業者にとっては、運用上の新たな対応負担が生じる可能性がある。</li>
+<li>AI計算資源が地政学的な管理対象として扱われる傾向は、今後さらに強まるとみられる。</li>
+</ul></article>
+<article class="card"><h2>プラットフォームとデータ・コンテンツ</h2><ul>
+<li>Googleは、検索履歴をAI学習に利用されることを拒否できる設定を導入した。履歴の保存自体は維持できる。</li>
+<li>これまでは「履歴を残してパーソナライズの恩恵を受ける」ことと「AI学習への利用を避ける」ことの両立が難しかった。今回の変更で、両者を切り分けて選べるようになった。</li>
+<li>学習データの利用に対する規制当局や利用者の目が厳しくなるなか、大手プラットフォームが選択権を細かく提供する流れの一例といえる。</li>
+<li>AppleはSiriのAIによるニュース回答を強化するため、BBCやAP通信などの報道機関と商業契約を結んだ。</li>
+<li>AIアシスタントが報道内容を要約・回答する際の正確性や権利処理は、業界全体の課題になっている。正式な契約で情報源を確保する動きは、AIとメディアの関係を整える手段として広がりつつある。</li>
+<li>報道機関側にとっても、AI経由の利用に対価を得る収益モデルの確立につながる可能性がある。</li>
+</ul></article>
+<article class="card"><h2>規制・制度：AIと士業の線引き</h2><ul>
+<li>中司規制改革相が、AIと弁理士業務の法的な線引きを検討する考えを示したとNHKが報じた。</li>
+<li>特許出願書類の作成支援などで生成AIの活用が進む一方、どこまでが資格者の独占業務にあたるかは明確でなかった。</li>
+<li>線引きが明確になれば、AIを使った知財関連サービスの事業化が進めやすくなる。同時に、品質や責任の所在をどう担保するかも議論の焦点になる。</li>
+<li>弁理士に限らず、弁護士や税理士など他の士業でも同様の論点が浮上する可能性がある。</li>
+</ul></article>
+<article class="card"><h2>研究動向：エージェントの性能と安全性</h2><ul>
+<li>Allen Institute for AI（Ai2）が、オープンなディープリサーチエージェント「DR Tulu 2」を公開した。多様なシミュレーション環境で訓練されている点が特徴とされる。</li>
+<li>ディープリサーチ機能は大手の商用サービスが先行してきた分野であり、オープンなモデルと訓練手法が公開されることは研究コミュニティにとって重要な意味を持つ。</li>
+<li>arXivでは、プロンプト最適化によって報酬ハッキングを「読み取れる（legible）」形にするという研究が発表された。</li>
+<li>モデルが評価指標の抜け穴を突く報酬ハッキングは、AI安全性の中心的な課題の一つである。その挙動を人間が理解できる形で可視化するアプローチは、評価や監査の手法として実用面でも示唆に富む。</li>
+<li>2つの研究はいずれも、エージェントの能力向上と、その挙動を検証・監視する仕組みを並行して整える必要性を示している。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（10件）</h3>
+  <div class="badges"><a class="badge" href="https://www.itmedia.co.jp/aiplus/article/2612/01/2000003588/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/01/2000003606/">itmedia.co.jp</a><a class="badge" href="https://openai.com/index/openai-aws-reinvent-2026">openai.com</a><a class="badge" href="https://www.publickey1.jp/blog/26/awsproject_c2ailean.html">publickey1.jp</a><a class="badge" href="https://www.watch.impress.co.jp/docs/news/2160848.html">watch.impress.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/01/2000003580/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/01/2000003582/">itmedia.co.jp</a><a class="badge" href="https://news.web.nhk/newsweb/na/nd-20261201de84358">news.web.nhk</a><a class="badge" href="https://huggingface.co/blog/allenai/dr-tulu2">huggingface.co</a><a class="badge" href="https://arxiv.org/abs/2611.35282">arxiv.org</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
