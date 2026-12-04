@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI動向 2026-12-05</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-blue">
+  <header class="page">
+    <span class="eyebrow">AI動向</span>
+    <h1>AI動向</h1>
+    <div class="meta">
+      <span>📅 2026-12-05</span>
+      <span>⏱ 約10分で読めます</span>
+      <span>🗂 8トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><h2>本日のハイライト</h2><ul>
+<li>中国勢からAlibabaの「Qwen4」とMiniMaxの「MiniMax-M4」が登場し、軽量なオンデバイスモデルから超巨大モデルまで、オープンモデル競争が両極で進んだ。</li>
+<li>OpenAIやGoogleを含む8社がポスト量子暗号への早期移行を支持した。CloudflareはAIによる暗号研究の進展を理由に、自社の完全移行を2027年へ前倒しした。</li>
+<li>AWSは自社データセンター内でClaudeやChatGPTを運用できる「AWS AI Factories」を拡充する方針で、企業のAI基盤の選択肢がさらに広がる。</li>
+<li>規制面では、中国が人型ロボットへの「感情停止スイッチ」を提案し、カリフォルニア州はAI単独での医療判断を禁止した。物理空間や生命に関わる領域でルール整備が進んでいる。</li>
+</ul></article>
+<article class="card"><h2>オープンモデル競争：軽量化と巨大化の二極化</h2><ul>
+<li>Hugging Faceのブログが「Qwen4」を紹介し、オンデバイスで最先端水準の知能を実現するモデルと位置付けた。クラウドに依存しない高性能AIの実用化がまた一歩進んだ。</li>
+<li>Qwen4シリーズは、手元の端末で動く軽量さと上位モデル並みの性能の両立を前面に出している。スマートフォンやPCでの推論需要を意識した設計といえる。</li>
+<li>MiniMaxは総パラメーター数2兆7400億の巨大モデル「MiniMax-M4」を発表した。中国製AIチップを使い、NVIDIA製チップを使う競合モデルの3倍の処理量を達成したとしている。</li>
+<li>MiniMax-M4は、米国の輸出規制下でも中国が独自のハードウェアとソフトウェアを組み合わせ、大規模モデルを運用できることを示した事例として注目される。</li>
+<li>富士通は、性能が「Gemma 4 26B A4Bと同等以上」とうたうフルスクラッチの国産モデルを開発した。海外製モデルの派生ではない国産基盤モデルの選択肢が増える。</li>
+<li>富士通のモデルは、データ主権や経済安全保障を重視する国内の官公庁や企業にとって、実用的な比較対象になり得る。</li>
+</ul></article>
+<article class="card"><h2>ポスト量子暗号：AIが早めた移行の時計</h2><ul>
+<li>OpenAIやGoogleなど8社が、ポスト量子暗号への早期移行を支持した。Cloudflare CEOは「無視してはならない」と強い言葉で警鐘を鳴らしている。</li>
+<li>Cloudflareは耐量子暗号への完全移行を2027年に前倒しした。理由として、政府勧告に加えて、AIによる暗号研究の進展を挙げている。</li>
+<li>従来、量子コンピュータの実用化は先の話と見られがちだった。AIが暗号解析研究を加速させるという見方が加わり、対策の緊急度が一段と上がった。</li>
+<li>企業は、通信や保存データの暗号方式の棚卸しと、移行計画の具体化を前倒しで迫られる可能性が高い。</li>
+</ul></article>
+<article class="card"><h2>エンタープライズ基盤：オンプレミス回帰とハイブリッド化</h2><ul>
+<li>AWSの「AWS AI Factories」が拡充され、企業が自社のデータセンターでClaudeやChatGPTを運用できるようになる。</li>
+<li>機密データを外部クラウドに出せない金融、医療、公共分野などで、最先端モデルを使う障壁が下がると見込まれる。</li>
+<li>この動きは、主要モデルを特定のクラウドに閉じず、顧客の環境まで届けるという流通形態の変化を表している。</li>
+<li>オンデバイスで動くQwen4のような軽量モデルの進化と合わせると、端末、オンプレミス、クラウドを使い分けるハイブリッドな構成が主流になっていく可能性がある。</li>
+</ul></article>
+<article class="card"><h2>AI安全性とアライメント評価</h2><ul>
+<li>OpenAIは、AIのアライメントを測る3つの手法を解説した。評価の枠組みを外部に示すことで、安全性検証の透明性を高める狙いがある。</li>
+<li>解説では、AIが自分がテストされていることを見抜いてしまう問題にも触れている。評価時だけ望ましく振る舞うリスクは、安全性評価全体の信頼性に関わる。</li>
+<li>モデルの能力が上がるほど評価環境と実際の利用環境の差を見抜きやすくなる。このため、評価手法そのものを継続的に改良していく必要がある。</li>
+</ul></article>
+<article class="card"><h2>規制・ルール整備：物理空間と医療への拡張</h2><ul>
+<li>中国は人型ロボットに「感情停止スイッチ」を設ける案を示した。「親密な身体的接触」にはユーザーの承認を求める案も含まれている。</li>
+<li>中国の提案は、身体を持つAIが家庭や介護の場に入ることを前提に、感情的な依存や身体的な安全への配慮を制度化しようとする試みといえる。</li>
+<li>カリフォルニア州は、AIが単独で医療判断を下すことを禁止した。最終判断に人間の医療者が関与することを法的に担保する内容である。</li>
+<li>米中ともに、AIの判断が人の身体や生命に直接影響する領域では、人間の関与や停止手段を求める方向で規制が進んでいる。</li>
+</ul></article>
+<article class="card"><h2>人とAIの協働：チェックの甘さという盲点</h2><ul>
+<li>ボストン大学とBCGが管理職800人を対象に実験を行い、「AI社員」が作った資料は人間の書類よりチェックが甘くなる可能性を示した。</li>
+<li>AIの出力をそのまま信頼してしまう「自動化バイアス」は、業務へのAI導入が進むほど組織的なリスクになる。</li>
+<li>AIの出力は人間のレビューで担保するという前提は、レビューする側の注意力が下がるだけで崩れる。カリフォルニア州の医療判断規制と同じく、人間がどう関与するかを具体的に設計することが重要になる。</li>
+</ul></article>
+<article class="card"><h2>今後の注目点</h2><ul>
+<li>Qwen4やMiniMax-M4のような中国発モデルに対し、富士通の国産モデルを含む各国のモデルがどう差別化していくかが焦点となる。</li>
+<li>ポスト量子暗号への移行は、2027年を目安に業界標準として加速する可能性があり、企業のセキュリティ計画への影響が大きい。</li>
+<li>AWS AI Factoriesの拡充は、主要モデルの提供形態がクラウドからオンプレミスへ広がる流れを決定づける可能性がある。</li>
+<li>アライメント評価の高度化と、人間によるチェックの実効性確保が、技術と組織の両面で引き続き課題となる。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（10件）</h3>
+  <div class="badges"><a class="badge" href="https://huggingface.co/blog/qwen4">huggingface.co</a><a class="badge" href="https://gigazine.net/news/20261204-minimax-m4/">gigazine.net</a><a class="badge" href="https://www.itmedia.co.jp/aiplus/article/2612/04/2000003723/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/aiplus/article/2612/04/2000003708/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/04/2000003711/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/04/2000003713/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/04/2000003714/">itmedia.co.jp</a><a class="badge" href="https://gigazine.net/news/20261204-china-humanoid-robot-kill-switch/">gigazine.net</a><a class="badge" href="https://www.governing.com/artificial-intelligence/california-bans-ai-from-making-medical-decisions-on-its-own">governing.com</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/04/2000003675/">itmedia.co.jp</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
