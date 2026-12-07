@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI駆動開発の動向 2026-12-08</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-green">
+  <header class="page">
+    <span class="eyebrow">AI駆動開発の動向</span>
+    <h1>AI駆動開発の動向</h1>
+    <div class="meta">
+      <span>📅 2026-12-08</span>
+      <span>⏱ 約10分で読めます</span>
+      <span>🗂 7トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><h2>概要</h2><ul>
+<li>本日の記事群からは、AI駆動開発の論点が「AIに何を書かせるか」から「AIをどう統制し、評価し、人間の判断と接続するか」へ移っていることが読み取れる。</li>
+<li>GitHubによる高性能かつ低コストなコーディングエージェントの発表や、SQLiteのような基盤OSSでのAI活用など、実運用への浸透を示す動きが目立つ。</li>
+<li>一方で、権限制御、サンドボックス、予期しない出力といった安全性の課題や、エージェント評価の方法論、人間側の判断負荷といった運用上の課題も具体的に議論されている。</li>
+</ul></article>
+<article class="card"><h2>コーディングエージェントの性能とコスト競争</h2><ul>
+<li>GitHubは「Copilot Fusion」を発表し、コーディングエージェントの評価で首位に立ちながら、コストを約3分の1に抑えたと打ち出している。</li>
+<li>性能とコストを両立させたという主張は、エージェント活用の判断基準が「最高性能」から「費用対効果」へ移りつつあることを示している。</li>
+<li>大規模な組織でエージェントを常用する場合、1タスクあたりのコストは導入範囲を左右する。このため、価格性能比の改善は普及を後押しする要因になる。</li>
+<li>AWSは「Strands Evals Harness Optimization」を紹介し、評価ハーネスを使ってエージェントを最適化する手法を提示している。</li>
+<li>モデル単体の性能ではなく、プロンプトやツール構成を含む「ハーネス」全体を評価して改善するという考え方が、ベンダー側からも体系化されつつある。</li>
+</ul></article>
+<article class="card"><h2>基盤OSSへのAIエージェントの組み込み</h2><ul>
+<li>SQLite 3.55.0では、AIエージェントを修正提案に活用する動きが報じられている。</li>
+<li>品質と保守性を極めて重視するSQLiteのようなプロジェクトでAIが開発プロセスに組み込まれることは、AI活用が実験段階を越えたことを示す象徴的な事例である。</li>
+<li>「修正を自動適用する」のではなく「修正を提案させる」という位置づけからは、最終判断を人間が担う役割分担が前提になっていることがうかがえる。</li>
+<li>高い信頼性が求められる領域ほど、AIを補助者として使い、人間のレビューを通す運用モデルが現実解になりつつある。</li>
+</ul></article>
+<article class="card"><h2>安全性とガードレールの設計</h2><ul>
+<li>Claude Codeの安全設定を再設計する記事では、denyルールの実践と公式が示す設定の型が整理されている。</li>
+<li>エージェントに広い権限を与えるほど、「何を禁止するか」を明示的に設計する必要が高まる。denyルールはその中核的な手段として扱われている。</li>
+<li>別の記事は、エージェントのサンドボックスについて「終わらせ方」を設計すべきだと論じている。</li>
+<li>隔離環境を用意するだけでは不十分である。タスク終了時やエラー発生時にどう停止・破棄・後片付けするかまで含めて設計すべきだという問題提起である。</li>
+<li>OpenCode Goで約12,300行の無関係な文書が出力された事例は、「学習データの流出ではないか」という疑問とともに報告されている。</li>
+<li>原因の断定はできないものの、エージェントが予期しない大量の出力を返しうることを示している。出力を検証せずに後続処理へ流すことの危険性を再認識させる事例である。</li>
+<li>これらに共通するのは、エージェントを信頼するのではなく、権限・実行環境・出力の各層で境界を設ける多層防御の発想である。</li>
+</ul></article>
+<article class="card"><h2>ルールファイルとコンテキスト設計</h2><ul>
+<li>CLAUDE.mdの効果を検証した記事では、3つのルールを実際に適用し、対照実験（control run）と比較してその作用を確かめている。</li>
+<li>ルールファイルの効果を感覚ではなく比較実験で確かめるアプローチは、プロンプトエンジニアリングを再現性のある工学に近づける試みと言える。</li>
+<li>別の記事は、AIに渡すルールファイルを「自分の失敗ログ」として育てる運用を提案している。</li>
+<li>発生したミスをその都度ルール化して仕組みに落とし込むことで、同じ失敗の再発を防ぐ。人間の振り返りを、エージェントの行動制約に直接つなげる発想である。</li>
+<li>両記事からは、ルールファイルが一度書いて終わる静的な設定ではなく、検証と改善を繰り返して育てる資産として扱われ始めていることがわかる。</li>
+</ul></article>
+<article class="card"><h2>エージェント評価と人間の判断</h2><ul>
+<li>AIエージェントの評価において「沈黙＝承認」とみなす前提が破綻する理由を、JCS指標と1,572件の実測から論じた記事がある。</li>
+<li>指摘がないことを問題がないことと同一視すると、評価が過大になる。評価設計の前提そのものを問い直す重要な指摘である。</li>
+<li>実測データにもとづく議論は、エージェント評価が定性的な印象論から定量的な検証へ移行しつつあることを示している。</li>
+<li>「qinbox」の記事は、AIが速くなるほど人間の判断がボトルネックになるという問題を扱っている。複数チケットからの質問をスマホで処理できる受信箱を設計した事例である。</li>
+<li>エージェントの並列化が進むと、人間に求められる確認や意思決定の回数が増え、認知負荷が開発速度の上限を決めるようになる。</li>
+<li>人間への問い合わせを集約・整理する仕組みづくりは、AI駆動開発における新たな設計対象として注目に値する。</li>
+</ul></article>
+<article class="card"><h2>今後の展望</h2><ul>
+<li>性能とコストの改善によってエージェントの導入範囲はさらに広がる見込みであり、組織的な活用を前提とした運用設計の重要性が増していく。</li>
+<li>安全面では、権限制御、サンドボックスの終了設計、出力検証を組み合わせた多層的なガードレールが標準的な実践として定着していくと考えられる。</li>
+<li>ルールファイルやハーネスの効果を実験的に検証し、継続的に改善する文化が広がれば、AI活用の再現性と信頼性が高まる。</li>
+<li>最終的なボトルネックは人間の判断と評価の質に移っていく。評価指標の妥当性と、人間の認知負荷を下げる仕組みの両方が、今後の競争力を左右するだろう。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（10件）</h3>
+  <div class="badges"><a class="badge" href="https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/">blog.github.com</a><a class="badge" href="https://zenn.dev/aws_japan/articles/strands-harness-optimizer">zenn.dev</a><a class="badge" href="https://dev.to/guiadeti/sqlite-3550-passa-a-usar-agentes-de-ia-para-sugerir-correcoes-4ejd">dev.to</a><a class="badge" href="https://zenn.dev/miyan/articles/claude-code-hardening-deny-rules">zenn.dev</a><a class="badge" href="https://zenn.dev/vakeeshmoorthy/articles/1718d7e52b9dda">zenn.dev</a><a class="badge" href="https://zenn.dev/loach/articles/opencode-iceman-unexpected-output">zenn.dev</a><a class="badge" href="https://dev.to/seminarcraft/what-a-claudemd-actually-does-three-rules-tested-live-with-a-control-run-226a">dev.to</a><a class="badge" href="https://zenn.dev/neinc_tech/articles/152acbff101894">zenn.dev</a><a class="badge" href="https://zenn.dev/gospel/articles/ai-agent-eval-silence-is-not-approval">zenn.dev</a><a class="badge" href="https://zenn.dev/shotawatanabe/articles/ai-agent-qinbox-cognitive-load">zenn.dev</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
