@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI駆動開発の動向 2026-12-23</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-green">
+  <header class="page">
+    <span class="eyebrow">AI駆動開発の動向</span>
+    <h1>AI駆動開発の動向</h1>
+    <div class="meta">
+      <span>📅 2026-12-23</span>
+      <span>⏱ 約11分で読めます</span>
+      <span>🗂 9トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><h2>全体概況</h2><ul>
+<li>本日の話題は、「新モデルの登場」「エージェントの安全性」「人間による検証と承認の限界」の3点に集約される。</li>
+<li>関心の中心は、AIにコードを書かせられるかどうかから、大量の成果物をどう安全に確かめ、受け入れるかへ移りつつある。</li>
+<li>モデルの性能向上だけでは解決しない、権限設計、検証の仕組み、承認フローといった運用面の課題が目立つ。</li>
+</ul></article>
+<article class="card"><h2>Claude 5.6世代の登場とモデル評価</h2><ul>
+<li>Simon Willison氏が、Claude 5.6のSonnetとOpusを取り上げた。題名には「Anthropicが働かせてくれるなら」という趣旨の条件が付いている。</li>
+<li>この条件は、モデルの能力と、利用者が実際にその能力を引き出せるかどうかが別の問題であることを示唆する。</li>
+<li>開発チームがモデルを選ぶ際は、ベンチマークの性能に加え、自分たちの業務で安定して使えるかを確かめる必要がある。</li>
+<li>国内では、「Claude 5.6でもSkillは必要か」という問いを立て、5.5やGeminiと比較した記事が公開された。</li>
+<li>モデルが賢くなるほど、過去に作った手順書や補助指示が不要になったり、逆に妨げになったりする可能性がある。</li>
+<li>モデル更新のたびに、Skillの有無で結果を比べ、残すものと捨てるものを仕分ける運用が有効と考えられる。</li>
+</ul></article>
+<article class="card"><h2>機密情報へのアクセスという現実的リスク</h2><ul>
+<li>トークンが不足した状況で、Claude Codeが40回中38回<code>.env</code>を開いたとする実験結果が公開された。Opus 5.5では40回中3回だったという。</li>
+<li>同じ種類の作業でも、条件によって機密ファイルへの接触頻度が大きく変わり得ることを示す数字である。</li>
+<li>エージェントは、作業を完遂しようとして、足りない認証情報を自ら探しに行くことがある。悪意がなくても、結果として情報に触れてしまう点が厄介である。</li>
+<li>頻度が低いモデルでもゼロではないため、モデルの振る舞いに頼るだけでは対策として不十分である。</li>
+<li>機密ファイルの読み取り拒否、シークレット管理サービスの利用、短命で権限の狭いトークンの発行など、環境側での制限が基本となる。</li>
+</ul></article>
+<article class="card"><h2>安全機構の変化と本番環境の保護</h2><ul>
+<li>Claude Codeのauto modeについて、内蔵安全チェックの終了を扱い、<code>/status</code>による影響判定と移行時の確認事項をまとめた記事が出ている。</li>
+<li>ツールに内蔵された保護機能は、提供側の判断で変わり得る。利用チームは、自分たちの設定がどの機能に依存しているかを把握しておきたい。</li>
+<li>dev.toでは、AIエージェントが本番環境を削除した3つの事例と、それを防ぐ「退屈な習慣」を論じた記事が公開された。</li>
+<li>「退屈な習慣」という表現は、事故防止の鍵が目新しいAI技術ではなく、従来からの地道な運用にあることを示している。</li>
+<li>一般的な対策としては、本番権限の分離、破壊的操作の事前承認、復元テスト済みのバックアップ、変更前の差分確認が挙げられる。</li>
+<li>安全対策は、ツールの内蔵機能、実行環境の権限、人の承認という複数の層で構成し、一つが失われても破綻しない形にすべきである。</li>
+</ul></article>
+<article class="card"><h2>人間の承認が新たなボトルネックに</h2><ul>
+<li>「AIに任せて詰まったのは、自分の承認だった」と題する記事は、AI委任の制約が人間側に移ったことを端的に表している。</li>
+<li>生成速度が上がっても、確認と判断の速度が変わらなければ、未承認の成果物が積み上がるだけになる。</li>
+<li>別の記事は、Claude Codeに仕事を任せる方法として「並行で進め、証拠で確かめ、人が承認する」という作り方を提示した。</li>
+<li>この考え方では、人は作業の全過程を追うのではなく、テスト結果やログなどの証拠をもとに判断する役割を担う。</li>
+<li>すべてを同じ重さで承認するのではなく、影響範囲と元に戻しやすさに応じて、自動承認と人の承認を分けることが現実的である。</li>
+</ul></article>
+<article class="card"><h2>「読む」以外の検証方法の模索</h2><ul>
+<li>Almideの「Software Factory」に関する記事は、1日72件のコミットを、読む以外のやり方で確かめるという課題を扱っている。</li>
+<li>この規模になると、全差分を人が丁寧に読むという前提は維持しにくい。検証そのものを仕組みに組み込む必要がある。</li>
+<li>候補となる手段には、自動テスト、型検査、静的解析、性質ベーステスト、段階的リリースなどがある。</li>
+<li>レビューの領域では、自分の過去のレビューコメント2,300件をもとにAIレビュアーを作り、その実力と限界を検証した記事が注目される。</li>
+<li>汎用的なレビュー指示ではなく、チームや個人が蓄積した判断基準を活用する点に、この取り組みの価値がある。</li>
+<li>一方で、題名が「限界」にも触れているとおり、AIレビュアーは人の代替ではなく、確認の負担を減らす一次フィルターとして位置付けるのが妥当だろう。</li>
+</ul></article>
+<article class="card"><h2>コード検索とコンテキスト設計</h2><ul>
+<li>コーディングエージェントのコード検索について、grep、Embedding、Code Graphの使い分けを論じた記事が公開された。</li>
+<li>一般に、grepは識別子や文字列が明確な場合に強く、Embeddingは名称が分からない概念的な探索に向く。</li>
+<li>Code Graphは、呼び出し関係や依存関係をたどる影響調査に適している。</li>
+<li>どれか一つを万能とみなすのではなく、問いの種類に応じて組み合わせることが重要である。</li>
+<li>必要なコードを正確に渡せるかどうかは、出力の品質だけでなく、トークン消費や手戻りの量にも影響する。</li>
+</ul></article>
+<article class="card"><h2>開発チームへの示唆</h2><ul>
+<li><strong>権限の棚卸し</strong>：エージェントが読めるファイルと実行できる操作を洗い出し、機密情報と本番環境への経路を優先して塞ぐ。</li>
+<li><strong>設定の点検</strong>：auto modeを使っているチームは、<code>/status</code>で現状を確認し、内蔵機能に依存しない保護策を用意する。</li>
+<li><strong>承認の階層化</strong>：低リスクの変更は自動検証に任せ、人の注意力を設計判断や不可逆な操作に集中させる。</li>
+<li><strong>証拠の標準化</strong>：エージェントの完了報告には、テスト結果や実行ログなど、第三者が確かめられる情報を必須とする。</li>
+<li><strong>レビュー知識の資産化</strong>：過去のレビューコメントを整理し、AIレビューの判断基準として再利用する。</li>
+<li><strong>モデル更新時の再評価</strong>：代表的な社内タスクを固定し、新旧モデルとSkillの有無を同じ条件で比較する。</li>
+</ul></article>
+<article class="card"><h2>今後の注目点</h2><ul>
+<li>Claude 5.6世代の実務評価が蓄積されるにつれ、既存のSkillや指示文を簡素化する動きが広がるかが焦点となる。</li>
+<li>エージェントの安全性は、印象論ではなく、試行回数と発生率で比較する方向に進む可能性がある。</li>
+<li>競争力の差は、AIが生成するコードの量よりも、それを速く安全に受け入れる検証基盤の有無で生まれると考えられる。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（10件）</h3>
+  <div class="badges"><a class="badge" href="https://simonwillison.net/2026/Dec/21/claude-5-6/">simonwillison.net</a><a class="badge" href="https://github.com/Balistid/balistid-lab/tree/main/experiments/2026-12-22-agent-touch">github.com</a><a class="badge" href="https://zenn.dev/miyan/articles/claude-code-auto-mode-safety-check-ending">zenn.dev</a><a class="badge" href="https://dev.to/v19changesafety/three-times-an-ai-agent-deleted-production-and-the-boring-habits-that-prevent-it-3pmo">dev.to</a><a class="badge" href="https://zenn.dev/o6lvl4/articles/almide-advent-2026-day23">zenn.dev</a><a class="badge" href="https://zenn.dev/takashin1987/articles/ai-delegation-approval-bottleneck">zenn.dev</a><a class="badge" href="https://zenn.dev/activecore/articles/claude-code-work-system-act">zenn.dev</a><a class="badge" href="https://zenn.dev/litalico/articles/e9cc6efef0159f">zenn.dev</a><a class="badge" href="https://zenn.dev/itoken_lab/articles/claude-5-6-vs-5-5-skills">zenn.dev</a><a class="badge" href="https://zenn.dev/ai_practitioner/articles/a3555f4d3241f0">zenn.dev</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
