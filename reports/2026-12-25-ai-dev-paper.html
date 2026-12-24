@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI開発の論文 2026-12-25</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-purple">
+  <header class="page">
+    <span class="eyebrow">AI開発の論文</span>
+    <h1>AI開発の論文</h1>
+    <div class="meta">
+      <span>📅 2026-12-25</span>
+      <span>⏱ 約7分で読めます</span>
+      <span>🗂 2トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><span class="mark">注目の著者</span><h2>WebsiteBench：AIエージェントはブラウザ探索だけでウェブサイトを再構築できるか（地域不明）</h2><ul>
+<li><strong>何を調べたか</strong>：AIエージェントが、ソースコードを見ずにブラウザ操作だけでウェブサイトを再現できるかを測るベンチマーク「WebsiteBench」の提案である。対象は、専門家が構築・レビューしたフルスタックサイト70件。</li>
+<li><strong>課題の設定</strong>：エージェントは16時間の持ち時間で参照サイトを探索し、見た目と挙動が一致するオフラインの複製を作る。開発中に参照サイトを何度見直してもよい。</li>
+<li><strong>評価方法</strong>：46,916件の非公開テストで採点する。ページ応答、視覚的な忠実度、複数ステップの操作、再起動後の状態保持が対象となる。</li>
+<li><strong>注目結果① 全体の合格率は低い</strong>：フロンティアモデル8種の総合合格率は7.3%〜26.1%にとどまった。</li>
+<li><strong>注目結果② 表示はできても動作が伴わない</strong>：最高性能のClaude Opus 5.5は、個別のページ応答では71.2%のテストに合格したが、対話的なワークフローでは21.8%だった。</li>
+<li><strong>注目結果③ 見たものを実装できない</strong>：エージェントは、参照サイトで実際に探索した状態を伴うワークフローの89.7%を再現できなかった。</li>
+<li><strong>失敗の3類型</strong>：探索不足、観察した挙動の実装漏れ、時間が十分残っているのに作業を終える早期停止が挙げられている。</li>
+<li><strong>人間の探索記録の効果</strong>：18サイトの別実験で、Grok 4.6に人間の探索記録を与えると、サイト平均スコアは2.8%から9.8%に上がった。改善はしたが依然として低く、探索と実装の両方が課題だと示唆される。</li>
+<li><strong>実務への効き方① 検収の重点</strong>：画面が似ていることを完成の根拠にしないほうがよい。複数ステップの操作や、再起動後のデータ保持を確かめるテストを重点的に用意したい。</li>
+<li><strong>実務への効き方② 指示の出し方</strong>：既存サイトの移行や再構築を任せるなら、人間が主要な操作手順や状態遷移を記録して渡すことが有効と考えられる。</li>
+<li><strong>実務への効き方③ 早期終了への備え</strong>：エージェントの完了報告をそのまま受け取らず、機能一覧との照合や受け入れテストの合格を終了条件にするとよい。</li>
+<li><strong>地域の推定根拠</strong>：フィードに所属情報は含まれておらず、要旨にも機関名や国名の記載はない。第一著者Yuxuan Zhangの氏名は中国語圏の名前とみられるが、同名の研究者が多く、氏名から現在の所属地域は特定できない。</li>
+<li><strong>地域の確信度</strong>：共著者にはカナダの大学で活動する研究者と同じ名前が複数あり、カナダの可能性はある。ただし第一著者の所属を示す材料ではなく確信度は低いため、「地域不明」とした。</li>
+</ul></article>
+<article class="card"><span class="mark">注目の著者</span><h2>EditRL──静的解析と実行フィードバックでコーディングエージェントを社内コードに適応させる（米国）</h2><ul>
+<li><strong>何を調べたか</strong>：公開ベンチマークと違ってテストがほとんど付いていない社内の非公開コードに、強化学習（RL）でコーディングエージェントを適応させる手法「EditRL」を提案し、効果を検証した。</li>
+<li><strong>課題意識</strong>：コードベースに不慣れなエージェントは、無効なAPI呼び出しを書きやすい。テストがあっても、実行されない経路にある誤りは見逃されうる。</li>
+<li><strong>タスクの作り方</strong>：実際の開発者とエージェントのセッションから編集タスクを採掘し、タスクごとにテストを合成する。そのテストが正解の編集前には失敗し、編集後には通ることを、実行して確認している。</li>
+<li><strong>報酬の設計</strong>：型チェッカーによる静的チェックと、合成テストによる動的チェックの両方を通ることを求める。前者は実行されない経路の無効なAPI利用も検出し、後者は実行した経路に限って意図どおりの動作かを評価するため、互いの穴を補い合う。</li>
+<li><strong>注目すべき結果（全体）</strong>：大規模な産業用モノレポから取り分けた評価用タスクで、両チェックを通る編集の割合が71.7%から85.4%へ13.7ポイント上がった。Muse Spark 1.3を8.9ポイント上回り、使用トークンも少なかった。</li>
+<li><strong>注目すべき結果（編集の規模）</strong>：学習前のモデルに対する改善幅は編集が大きいほど広がり、最大規模の編集では17.4ポイントに達した。</li>
+<li><strong>注目すべき結果（信号の組み合わせ）</strong>：片方の信号だけでは、主にその信号が報酬を与えるチェックしか改善しなかった。両方を組み合わせたときのpass@1の伸びは、静的のみの約2倍、実行のみの約4倍だった。</li>
+<li><strong>実務への効き方（検証）</strong>：エージェントの編集を受け入れる条件は、テスト通過だけでなく型チェックとの二段構えにするのが妥当だと示唆される。RLを行わないチームでも、CIやエージェントの自己検証ループに応用できる考え方である。</li>
+<li><strong>実務への効き方（データ）</strong>：テストの乏しい社内コードでも、エージェントの利用履歴と合成テストから学習用タスクを作れる可能性がある。合成テストは「編集前に失敗し、編集後に通る」ことを確かめてから使う点が参考になる。</li>
+<li><strong>読むときの注意</strong>：要旨で示された評価は、一つの大規模モノレポでの結果である。型チェッカーが整っていない言語や小規模なコードベースで同じ効果が出るかは、要旨からは分からない。</li>
+<li><strong>地域の推定根拠と確信度</strong>：「米国」は所属情報で確認したものではなく、推定である。大規模な産業用モノレポを使い、Metaのモデル系列であるMuse Sparkを比較対象にしていることに加え、第一著者名がMetaの研究者として知られる名前と一致することから、米国企業の研究と判断した。著者名の言語的特徴は現在の所属地を示さないため根拠にしておらず、確信度は中程度である。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（2件）</h3>
+  <div class="badges"><a class="badge" href="https://arxiv.org/abs/2612.39766">arxiv.org</a><a class="badge" href="https://arxiv.org/abs/2612.39703">arxiv.org</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
