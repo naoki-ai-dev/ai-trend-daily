@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI開発の論文 2026-12-26</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-purple">
+  <header class="page">
+    <span class="eyebrow">AI開発の論文</span>
+    <h1>AI開発の論文</h1>
+    <div class="meta">
+      <span>📅 2026-12-26</span>
+      <span>⏱ 約7分で読めます</span>
+      <span>🗂 2トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><span class="mark">注目の著者</span><h2>MIF-Diag：メトリクスだけでは見分けられない障害をLLMでログと融合して診断する（中国）</h2><ul>
+<li><strong>何を調べたか</strong>：ビッグデータ基盤の障害診断で、監視時間枠内のメトリクスだけでは障害の種類を十分に区別できないケースを扱った論文です。これを「メトリクス不足障害（MIF）」と定義しています。</li>
+<li><strong>背景の課題</strong>：メトリクスとログを組み合わせる手法は既にあります。しかし従来研究は主にメトリクスを取り除いた場合の影響を調べており、この条件下での診断性能を示す証拠は限られていたと指摘しています。</li>
+<li><strong>データセット</strong>：評価用に「HadoopMIF」を構築しました。同じ監視時間枠のメトリクスとログを対にし、評価用に収集グループも記録しています。</li>
+<li><strong>提案手法</strong>：MIF-Diagは、ログの診断情報をメトリクスの情報で補います。両者の特徴量を固定長の埋め込み列に変換し、事前学習済みLLMに入力します。</li>
+<li><strong>学習の工夫</strong>：まず障害検知用にDoRAアダプターを学習し、そのパラメータを障害分類の初期値として引き継ぎます。</li>
+<li><strong>注目すべき結果（融合の効果）</strong>：HadoopMIFのグループ交差検証で、障害原因分類の平均Macro-F1はメトリクス単独が41.89%、併用が89.72%でした。併用はログ単独を11.49ポイント上回り、差から逆算するとログ単独は約78.23%です。</li>
+<li><strong>注目すべき結果（転移の効果）</strong>：障害検知の判定を固定した条件で、アダプターの転移は分類を直接学習する場合より1.30ポイント高い結果でした。改善の大半は転移ではなく、ログとメトリクスの併用によるものと読めます。</li>
+<li><strong>注目すべき結果（別データ）</strong>：公開Sparkデータで別途学習した障害検知モデルは、二値分類の平均Macro-F1が87.77%でした。Hadoopで学習したモデルをそのまま適用した結果ではなく、障害原因の分類性能を示す数値でもありません。</li>
+<li><strong>実務への効き方（監視設計）</strong>：メトリクスのダッシュボードに異常の種類が表れにくい障害では、同じ時間枠のログを対で保存しておくことが診断の土台になります。ログ単独でも一定の精度が出ているため、ログの整備から着手する判断も考えられます。</li>
+<li><strong>実務への効き方（LLMの使い方）</strong>：生のログを丸ごとプロンプトに入れるのではなく、特徴量を固定長の埋め込みに変換して小さなアダプターを学習する構成は、運用AIを設計する際の参考になります。</li>
+<li><strong>導入時の注意</strong>：要旨には推論コスト、遅延、本番環境での検証についての記載がありません。採用を検討する場合は、自社の障害データでの再学習と評価が前提になります。</li>
+<li><strong>地域の推定根拠と確信度</strong>：「中国」は所属情報に基づくものではなく、推定です。著者3名の名前がいずれも中国語のピンイン表記とみられることに加え、共著者のPengfei Chenが障害診断分野で知られる中国・中山大学の研究者と同名であることを根拠としました。</li>
+<li><strong>推定の限界</strong>：確信度は中程度です。同姓同名の別人である可能性や、第一著者が中国国外の機関に所属している可能性は排除できません。</li>
+</ul></article>
+<article class="card"><span class="mark">注目の著者</span><h2>自然言語の説明から信頼できる形式仕様を自動抽出する「Expecto」（韓国）</h2><ul>
+<li><strong>何を調べたか</strong>：自然言語で書かれた意図から、テストの正誤判定（オラクル）に使える形式仕様を自動抽出するシステム「Expecto」を提案し、その精度とバグ検出力を評価した論文である。</li>
+<li><strong>背景にある課題</strong>：LLMの進歩で仕様駆動開発（SDD）が広がる一方、自然言語の仕様は曖昧で、生成コードの正しさを保証しにくい。著者らはこの問題を、仕様そのものを形式化することで解こうとしている。</li>
+<li><strong>手法の要点</strong>：LLMとプログラム合成を組み合わせたニューロシンボリックな手法をとる。仕様抽出という複雑な作業をトップダウンに小さな単位へ分割し、機能要件を簡潔に書ける専用言語（DSL）で仕様を記述する。</li>
+<li><strong>注目すべき結果（精度）</strong>：LLMだけで仕様を一括生成する方式と比べ、抽出した仕様の精度と信頼性が大きく向上したと報告している。ただし、要旨には具体的な数値は示されていない。</li>
+<li><strong>注目すべき結果（バグ検出）</strong>：実在のバグを集めたDefects4Jに適用したところ、比較対象の手法より多くのバグを検出できる形式仕様を生成した。</li>
+<li><strong>実務への効き方（検証）</strong>：AIが書いたコードを、同じ自然言語の指示から導いた形式仕様で機械的に検査するという使い方が考えられる。人手のレビューやテスト作成だけに頼らない検証手段の候補になる。</li>
+<li><strong>実務への効き方（設計の教訓）</strong>：LLMに仕様を一度に書かせるより、小さく分割し、表現を絞った言語で書かせるほうが精度を上げやすいという示唆が得られる。自社で仕様生成やテスト生成の仕組みを作る際にも参考になる。</li>
+<li><strong>導入時の注意</strong>：元の自然言語の説明が誤っていたり不足していたりすれば、抽出される仕様にも影響しうる。重要な機能では、生成された仕様を人が確認する工程を残すのが無難である。</li>
+<li><strong>地域の推定根拠と確信度</strong>：「韓国」は所属情報に基づくものではなく、推定である。第一著者Dongjae Leeと共著者Kihong Heoの氏名がいずれも韓国語名のローマ字表記に典型的であることを根拠とした。要旨に地域を示す記述はなく、韓国国外の機関に所属している可能性もあるため、確信度は中程度である。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（2件）</h3>
+  <div class="badges"><a class="badge" href="https://arxiv.org/abs/2612.41219">arxiv.org</a><a class="badge" href="https://arxiv.org/abs/2612.40337">arxiv.org</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
