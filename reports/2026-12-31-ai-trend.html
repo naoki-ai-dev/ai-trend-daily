@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI動向 2026-12-31</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1a2028; --sub:#5b6672;
+    --line:#e4e9f0; --shadow:0 1px 3px rgba(20,30,50,.06),0 6px 18px rgba(20,30,50,.06);
+    --blue:#2f6df0; --blue-weak:#e8f0ff; --blue-ink:#1b4bcf;
+    --green:#16a36a; --green-weak:#e3f6ec; --green-ink:#0e8656;
+    --purple:#7a5af0; --purple-weak:#eee9ff; --purple-ink:#5535cc;
+    --gray:#8a94a3; --gray-weak:#eef1f4; --gray-ink:#5b6672;
+    --faint:#9aa4b1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.75;
+    -webkit-font-smoothing:antialiased;padding-bottom:48px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  /* index/archive：サイトヘッダー・セクションラベル */
+  header.site{padding:30px 0 8px}
+  header.site h1{font-size:24px;font-weight:800}
+  header.site p{color:var(--sub);font-size:13px;margin-top:6px}
+  .section-label{font-size:12px;font-weight:700;color:var(--sub);letter-spacing:.06em;
+    margin:26px 0 12px;text-transform:uppercase}
+
+  /* index：本日分（強調） */
+  /* 🔴 （2026-09-18更新）カード枚数に追従する格子。2列固定だと3枚目が1枚だけ次行に
+     落ちて余白が出る（docs/mockups/index-3categories.html 検討メモ②）。 */
+  .today{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+  @media (max-width:560px){.today{grid-template-columns:1fr}}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:22px;text-decoration:none;color:inherit;
+    display:block;border-top:5px solid var(--c)}
+  .hero.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .hero.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .hero.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .hero.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h3{font-size:17px;font-weight:700;line-height:1.5}
+  .hero .sub{color:var(--sub);font-size:12px;margin-top:10px}
+
+  /* index/archive：フラットな行カード */
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;text-decoration:none;color:inherit;display:flex;
+    align-items:center;gap:12px;border-left:4px solid var(--c)}
+  .row.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .row.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .row.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .row.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .row .date{font-variant-numeric:tabular-nums;font-size:13px;color:var(--sub);min-width:96px}
+  .row .rtag{font-size:11px;font-weight:700;color:var(--ci);background:var(--cw);
+    padding:3px 9px;border-radius:999px}
+  .row .rt{font-size:14px;font-weight:600;flex:1}
+  .row .none{color:var(--sub);font-weight:400;font-style:italic}
+
+  .more{display:block;text-align:center;margin-top:18px;padding:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:var(--blue-ink);font-weight:600;font-size:14px}
+  .empty{color:var(--sub);font-size:14px;padding:12px 0}
+
+  /* 個別レポート：ページヘッダー（アクセント色はaccent-*クラスで切り替え） */
+  .accent-blue{--accent:var(--blue);--accent-weak:var(--blue-weak);--accent-ink:var(--blue-ink)}
+  .accent-green{--accent:var(--green);--accent-weak:var(--green-weak);--accent-ink:var(--green-ink)}
+  .accent-purple{--accent:var(--purple);--accent-weak:var(--purple-weak);--accent-ink:var(--purple-ink)}
+  .accent-gray{--accent:var(--gray);--accent-weak:var(--gray-weak);--accent-ink:var(--gray-ink)}
+
+  header.page{padding:28px 0 20px;border-bottom:3px solid var(--accent)}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--accent-ink);background:var(--accent-weak);
+    padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  header.page h1{font-size:26px;font-weight:800;letter-spacing:.01em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+
+  /* 個別レポート：トピックカード */
+  main{padding-top:22px;display:flex;flex-direction:column;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:20px 20px 18px;
+    border-left:4px solid var(--accent)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:10px;line-height:1.5}
+  .card ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .card li{position:relative;padding-left:18px;color:#2b333d;font-size:15px}
+  .card li::before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;
+    border-radius:50%;background:var(--accent)}
+
+  /* 個別レポート：出典（カード化せずドメインバッジ） */
+  .sources{margin-top:26px;padding-top:18px;border-top:1px dashed var(--line)}
+  .sources h3{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px;letter-spacing:.03em}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badge{font-size:12px;color:var(--accent-ink);background:var(--accent-weak);
+    text-decoration:none;padding:5px 11px;border-radius:8px;border:1px solid transparent;
+    transition:border-color .15s}
+  .badge:hover{border-color:var(--accent)}
+
+  .foot{margin-top:30px;text-align:center;font-size:12px;color:var(--sub)}
+  .foot a{color:var(--accent-ink);text-decoration:none}
+
+  /* 🔴 （第12ループ）注目の著者の印。カードでは見出しの上の小さなバッジ（docs/mockups/report-paper.html） */
+  .card .mark{display:inline-block;font-size:11px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:1px 8px;border-radius:999px;margin-bottom:8px}
+
+  /* 🔴 （第12ループ）一覧の日付カード（docs/mockups/index-daycards.html）。1日＝1枚、中にカテゴリの行 */
+  .days{display:flex;flex-direction:column;gap:10px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px}
+  .day.day-today{border-radius:16px;box-shadow:var(--shadow);padding:18px 18px 12px;
+    border-top:5px solid transparent;
+    border-image:linear-gradient(90deg,var(--blue) 0 33.3%,var(--green) 33.3% 66.6%,var(--purple) 66.6% 100%) 1 0 0 0}
+  .day-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    text-decoration:none;color:inherit;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .day-head .d{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+  .day.day-today .day-head .d{font-size:18px}
+  .day-head .sm{font-size:12px;color:var(--sub);white-space:nowrap}
+  .line{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 0 7px 8px;
+    text-decoration:none;color:inherit;border-left:3px solid var(--c);margin:4px 0}
+  .line.blue{--c:var(--blue);--cw:var(--blue-weak);--ci:var(--blue-ink)}
+  .line.green{--c:var(--green);--cw:var(--green-weak);--ci:var(--green-ink)}
+  .line.purple{--c:var(--purple);--cw:var(--purple-weak);--ci:var(--purple-ink)}
+  .line.gray{--c:var(--gray);--cw:var(--gray-weak);--ci:var(--gray-ink)}
+  .ltag{flex:0 0 4.6em;text-align:center;font-size:11px;font-weight:700;color:var(--ci);
+    background:var(--cw);padding:2px 0;border-radius:999px;white-space:nowrap}
+  .lt{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:600}
+  .day.day-today .lt{font-size:15px}
+  .lt .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lt .n{flex:0 0 auto;font-size:12px;font-weight:400;color:var(--sub);white-space:nowrap}
+  .line.cont{margin-top:-2px}
+  .line.cont .ltag{visibility:hidden}
+  .line .mark{flex:0 0 auto;font-size:10px;font-weight:700;color:#8a5a00;background:#fff3d6;
+    border:1px solid #f1d28a;padding:0 6px;border-radius:999px;white-space:nowrap;line-height:1.6}
+  .lt .none{color:var(--sub);font-weight:400;font-style:italic}
+  .line.missing{border-left:3px dashed var(--line)}
+  .line.missing .ltag{color:var(--faint);background:transparent;border:1px dashed var(--line)}
+  .lt .miss{color:var(--faint);font-weight:400}
+  .boundary{display:flex;align-items:center;gap:10px;margin:18px 0 12px;font-size:12px;color:var(--sub)}
+  .boundary::before,.boundary::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  /* 日付カードの塊と行カードの塊が境目の線なしで隣り合うとき（1日ページの生成に失敗した日）の間隔 */
+  .days + .list,.list + .days{margin-top:10px}
+
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f141a;--card:#171d25;--ink:#e6ebf1;--sub:#93a0ae;--line:#252d38;
+      --blue-weak:#16233d;--blue-ink:#7aa5ff;--green-weak:#12301f;--green-ink:#57d39a;
+      --purple-weak:#221c3d;--purple-ink:#a793ff;
+      --gray-weak:#1c2229;--gray-ink:#93a0ae;--faint:#5f6b78;
+      --shadow:0 1px 3px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35)}
+    .card .mark,.line .mark{color:#f3c96b;background:#3a2c10;border-color:#5c4718}
+  }
+</style>
+</head>
+<body>
+<div class="wrap accent-blue">
+  <header class="page">
+    <span class="eyebrow">AI動向</span>
+    <h1>AI動向</h1>
+    <div class="meta">
+      <span>📅 2026-12-31</span>
+      <span>⏱ 約12分で読めます</span>
+      <span>🗂 9トピック</span>
+    </div>
+  </header>
+  <main>
+    <article class="card"><h2>全体概況</h2><ul>
+<li>年末のAI分野では、主要AI企業の信頼性を問うニュースが目立った。Googleのコード流出、Anthropicの端末情報収集、MetaのAI責任者の発言をめぐる謝罪が相次いで報じられている。</li>
+<li>著作権の分野では、AIで生成された長編の非公式アニメが削除された。生成AIによる二次創作は、長編映像の領域でも権利問題になっている。</li>
+<li>産業面では、AI特需に沸く半導体関連企業と、AI投資の回収を問う利用企業という2つの視点が注目を集めた。</li>
+<li>全体を通じた論点は、性能競争に加えて「安全に管理できるか」「利用者に説明できるか」「費用に見合うか」へと広がっている。</li>
+</ul></article>
+<article class="card"><h2>最重要トピック1:Google「Gemini 4」のコード流出</h2><ul>
+<li>Googleの「Gemini 4」の2モデルで、コードが流出したと報じられた。原因はクラウドテスト環境への不正侵入とされる(<a href="https://kn.itmedia.co.jp/kn/article/2612/30/2000004478/">ITmedia</a>)。</li>
+<li>注目すべきは、侵入経路がテスト環境とされる点である。一般にテスト環境は本番環境より管理が緩くなりやすく、重要資産を置けば攻撃者にとって格好の標的になる。</li>
+<li>最先端モデルのコードは、企業の競争力に直結する知的財産である。流出は技術的優位を損なうだけでなく、脆弱性の探索に悪用される懸念も生む。</li>
+<li>今後の焦点は、流出の範囲、利用者データへの影響の有無、再発防止策の3点である。</li>
+<li>AIを開発・導入する企業にとっても、検証環境のアクセス権限、認証情報、保管データを見直す契機となる。</li>
+</ul></article>
+<article class="card"><h2>最重要トピック2:Anthropicの「隠しコード」問題</h2><ul>
+<li>Anthropicが隠しコードによって端末情報を収集していたと報じられ、スパイウエアとの批判も出ている(<a href="https://www.nikkei.com/article/DGXZQOGN3000H0Q6A231C2000000/">日本経済新聞</a>)。</li>
+<li>同社はClaudeの「隠しユーザー追跡機能」を停止したとされる。サブスクリプションの解約が相次ぐ事態になったとも伝えられた(<a href="https://forbesjapan.com/articles/detail/110249">Forbes JAPAN</a>)。</li>
+<li>問題の核心は、情報収集の有無だけでなく、利用者に見えない形で行われていたと受け止められた点にある。正当な目的があっても、事前の説明を欠けば信頼は損なわれやすい。</li>
+<li>解約の動きは、プライバシーへの不信が収益に直接響き得ることを示す。代替サービスが多い市場では、透明性も競争力の一部になる。</li>
+<li>AIツールは、端末内のファイルや業務情報に触れる機会が多い。導入企業には、収集されるデータの種類、送信先、停止方法を契約前に確認することが求められる。</li>
+</ul></article>
+<article class="card"><h2>Meta:AI責任者の発言と謝罪</h2><ul>
+<li>MetaのAI責任者が、人間とAIを比較する際に侮蔑的な表現を用いたとして謝罪した(<a href="https://news.yahoo.co.jp/articles/1ecf1eab4e21802a8b6b4025bb15b0c3d8630f7e">CNN.co.jp/Yahoo!ニュース</a>)。</li>
+<li>雇用や人間の役割に対する不安が広がるなか、開発を率いる人物の言葉は企業の思想として受け止められやすい。</li>
+<li>失言は一個人の問題にとどまらず、AI業界全体への反発を強める要因にもなり得る。</li>
+<li>AI企業には、技術力に加え、社会との対話を担う経営層の姿勢と発信の質が問われている。</li>
+</ul></article>
+<article class="card"><h2>著作権:生成AIアニメと権利者の対応</h2><ul>
+<li>AIで生成された103分の『鬼滅の刃』非公式アニメが、ソニーの著作権申し立てによって削除された(<a href="https://kai-you.net/article/97592">KAI-YOU</a>)。</li>
+<li>103分という長さは、劇場用映画に匹敵する。生成AIの利用が、短い動画や静止画から長編作品へと広がっていることを象徴する事例である。</li>
+<li>ファンがAIで「アニメの続き」を先に作る動きについては、海賊版より厄介ではないかという問題提起もなされている(<a href="https://www.itmedia.co.jp/news/article/2612/30/2000004475/">ITmedia NEWS</a>)。</li>
+<li>海賊版は既存作品の複製だが、AIによる「続き」は公式がまだ世に出していない展開を先取りする。公式作品の新鮮さや、原作者が物語を決める立場に影響しかねない点が異なる。</li>
+<li>一方、制作者の多くが作品のファンである場合、一律の排除は支持層との関係を損なうおそれがある。</li>
+<li>権利者には、削除申請による個別対応に加え、許容範囲を示すガイドラインや公認の創作の場を整えることが選択肢となる。</li>
+</ul></article>
+<article class="card"><h2>産業:AI特需と半導体関連企業</h2><ul>
+<li>半導体で稼ぐ企業として、ソフトバンクグループ、富士通、東京エレクトロン、TOTOが取り上げられ、キーマンがAI特需の裏側を語る記事が2026年のヒット記事となった(<a href="https://www.itmedia.co.jp/business/articles/2612/30/news017.html">ITmedia ビジネスオンライン</a>)。</li>
+<li>顔ぶれは投資、IT、製造装置、住宅設備と幅広い。AI特需の恩恵が、半導体メーカー以外にも及んでいることがうかがえる。</li>
+<li>とりわけTOTOの存在は、異業種の素材・加工技術が半導体の供給網で価値を持つことを示す好例である。</li>
+<li>日本企業にとっては、AIモデルそのものの開発競争だけでなく、製造を支える装置や部材も有力な成長領域となる。</li>
+<li>ただし、特需への依存は需要減速時のリスクと表裏一体である。AI投資の持続性を見極めた設備投資の判断が重要になる。</li>
+</ul></article>
+<article class="card"><h2>企業活用:問われる費用対効果</h2><ul>
+<li>2026年によく読まれた「大企業のAI活用」記事のランキングでは、「M365 Copilot」は元が取れるのかという問いが前面に掲げられた(<a href="https://www.itmedia.co.jp/enterprise/articles/2612/29/news010.html">ITmedia エンタープライズ</a>)。</li>
+<li>この関心の高さは、企業の課題が「導入するかどうか」から「投資を回収できるか」へ移りつつあることを示唆する。</li>
+<li>利用者数に応じて費用が増えるサービスでは、全社一律の配布が最適とは限らない。効果の大きい職種や業務から段階的に広げる方法が現実的である。</li>
+<li>効果測定では、削減時間だけでなく、空いた時間が何に使われたか、成果物の質が上がったかまで確認する必要がある。</li>
+</ul></article>
+<article class="card"><h2>AIエージェント:PCの使い方の変化</h2><ul>
+<li>2026年はAIエージェントが広がった年と位置付けられ、PCで「やりたいこと」がどう変わったかを振り返る記事が公開された(<a href="https://www.itmedia.co.jp/pcuser/articles/2612/30/news018.html">ITmedia PC USER</a>)。</li>
+<li>エージェントの普及は、人がアプリを一つずつ操作する形から、目的を伝えて作業を任せる形への移行を意味する。</li>
+<li>任せる範囲が広がるほど、AIに与える権限も大きくなる。前述の情報収集問題やコード流出は、エージェント時代の安全管理とも無縁ではない。</li>
+<li>実務では、最小限の権限付与、操作記録の保存、重要な処理の前の人による承認が基本的な対策となる。</li>
+</ul></article>
+<article class="card"><h2>今後の注目点</h2><ul>
+<li><strong>セキュリティ:</strong> Googleが流出の影響範囲と対策をどこまで開示するかが、業界の情報公開の水準を左右する可能性がある。</li>
+<li><strong>透明性:</strong> Anthropicの機能停止後の説明と、他社によるデータ収集方針の見直しが焦点となる。</li>
+<li><strong>著作権:</strong> 長編のAI生成作品に対し、権利者が削除中心の対応を続けるのか、公認の枠組みを設けるのかが注目される。</li>
+<li><strong>投資対効果:</strong> 利用企業の評価が厳しくなれば、AIサービスの価格や契約形態、さらには半導体需要にも影響が及び得る。</li>
+<li><strong>企業が優先すべき対応:</strong> 利用中のAIツールのデータ収集設定の確認、検証環境の権限点検、費用対効果の指標づくりの3点である。</li>
+</ul></article>
+<div class="sources">
+  <h3>情報ソース（9件）</h3>
+  <div class="badges"><a class="badge" href="https://kn.itmedia.co.jp/kn/article/2612/30/2000004478/">kn.itmedia.co.jp</a><a class="badge" href="https://www.nikkei.com/article/DGXZQOGN3000H0Q6A231C2000000/">nikkei.com</a><a class="badge" href="https://forbesjapan.com/articles/detail/110249">forbesjapan.com</a><a class="badge" href="https://news.yahoo.co.jp/articles/1ecf1eab4e21802a8b6b4025bb15b0c3d8630f7e">news.yahoo.co.jp</a><a class="badge" href="https://kai-you.net/article/97592">kai-you.net</a><a class="badge" href="https://www.itmedia.co.jp/news/article/2612/30/2000004475/">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/business/articles/2612/30/news017.html">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/enterprise/articles/2612/29/news010.html">itmedia.co.jp</a><a class="badge" href="https://www.itmedia.co.jp/pcuser/articles/2612/30/news018.html">itmedia.co.jp</a></div>
+</div>
+
+    <div class="foot"><a href="../index.html">← レポート一覧へ戻る</a></div>
+  </main>
+</div>
+</body>
+</html>
